@@ -1,7 +1,7 @@
 
 const SUPABASE_URL = "https://zdozdjzmvsqgawdljwel.supabase.co";
 
-const SUPABASE_ANON_KEY = "sb_publishable_FcbSIL49ypYOnleQmBaykQ_U";
+const SUPABASE_ANON_KEY = "sb_publishable_FcbSIL49ypYOnleQmBaykQ_UhLAld1W";
 
 if (!window.supabase) {
   console.error("Supabase wurde nicht geladen.");
