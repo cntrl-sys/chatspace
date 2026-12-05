@@ -1,0 +1,289 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>ChatSpace – Dein Ort zum Chatten</title>
+  <meta name="description" content="ChatSpace – Chatte mit Freunden, entdecke Foren und tausche dich in Echtzeit aus.">
+  <meta name="theme-color" content="#10131c">
+
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+
+<body>
+  <div class="app-shell">
+
+    <!-- ANMELDEBEREICH -->
+    <section id="auth-screen" class="auth-screen">
+      <div class="auth-card">
+        <div class="brand brand-centered">
+          <div class="brand-logo">C</div>
+          <div>
+            <h1>ChatSpace</h1>
+            <p>Dein Ort. Deine Community.</p>
+          </div>
+        </div>
+
+        <div class="auth-tabs">
+          <button id="login-tab" class="auth-tab active" type="button">
+            Anmelden
+          </button>
+          <button id="register-tab" class="auth-tab" type="button">
+            Registrieren
+          </button>
+        </div>
+
+        <form id="login-form" class="auth-form">
+          <label for="login-email">E-Mail-Adresse</label>
+          <input
+            id="login-email"
+            type="email"
+            placeholder="name@beispiel.de"
+            autocomplete="email"
+            required
+          >
+
+          <label for="login-password">Passwort</label>
+          <input
+            id="login-password"
+            type="password"
+            placeholder="Dein Passwort"
+            autocomplete="current-password"
+            required
+          >
+
+          <button class="primary-button full-width" type="submit">
+            Anmelden
+          </button>
+        </form>
+
+        <form id="register-form" class="auth-form hidden">
+          <label for="register-username">Benutzername</label>
+          <input
+            id="register-username"
+            type="text"
+            placeholder="Dein Benutzername"
+            minlength="3"
+            maxlength="24"
+            autocomplete="username"
+            required
+          >
+
+          <label for="register-email">E-Mail-Adresse</label>
+          <input
+            id="register-email"
+            type="email"
+            placeholder="name@beispiel.de"
+            autocomplete="email"
+            required
+          >
+
+          <label for="register-password">Passwort</label>
+          <input
+            id="register-password"
+            type="password"
+            placeholder="Mindestens 8 Zeichen"
+            minlength="8"
+            autocomplete="new-password"
+            required
+          >
+
+          <button class="primary-button full-width" type="submit">
+            Konto erstellen
+          </button>
+        </form>
+
+        <p id="auth-message" class="status-message" aria-live="polite"></p>
+
+        <p class="auth-footer">
+          Mit deiner Registrierung akzeptierst du die Nutzungsregeln von ChatSpace.
+        </p>
+      </div>
+    </section>
+
+    <!-- HAUPTANWENDUNG -->
+    <section id="main-screen" class="main-screen hidden">
+
+      <!-- SEITENLEISTE -->
+      <aside class="sidebar">
+
+        <div class="sidebar-header">
+          <div class="brand">
+            <div class="brand-logo">C</div>
+            <div>
+              <h1>ChatSpace</h1>
+              <span>Community</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-content">
+
+          <div class="sidebar-section">
+            <div class="section-heading">
+              <span>ÖFFENTLICHE FOREN</span>
+            </div>
+
+            <nav id="forum-list" class="navigation-list">
+              <p class="muted-text">Foren werden geladen ...</p>
+            </nav>
+          </div>
+
+          <div class="sidebar-section">
+            <div class="section-heading">
+              <span>PRIVATE NACHRICHTEN</span>
+              <button
+                id="new-chat-button"
+                class="icon-button"
+                type="button"
+                title="Neuen Chat starten"
+                aria-label="Neuen Chat starten"
+              >+</button>
+            </div>
+
+            <nav id="conversation-list" class="navigation-list">
+              <p class="muted-text">Noch keine Chats vorhanden.</p>
+            </nav>
+          </div>
+
+        </div>
+
+        <div class="sidebar-user">
+          <div class="avatar" id="sidebar-avatar">U</div>
+
+          <div class="user-details">
+            <strong id="sidebar-username">Benutzer</strong>
+            <span>Online</span>
+          </div>
+
+          <button
+            id="logout-button"
+            class="icon-button"
+            type="button"
+            title="Abmelden"
+            aria-label="Abmelden"
+          >↪</button>
+        </div>
+      </aside>
+
+      <!-- CHATBEREICH -->
+      <main class="chat-area">
+
+        <header class="chat-header">
+          <div>
+            <span id="chat-type-label" class="chat-type-label">
+              WILLKOMMEN
+            </span>
+            <h2 id="chat-title">Willkommen bei ChatSpace</h2>
+            <p id="chat-description">
+              Wähle links ein Forum oder einen privaten Chat aus.
+            </p>
+          </div>
+
+          <div class="header-actions">
+            <div class="connection-indicator">
+              <span class="online-dot"></span>
+              <span>ChatSpace</span>
+            </div>
+          </div>
+        </header>
+
+        <!-- NACHRICHTEN -->
+        <section
+          id="messages-container"
+          class="messages-container"
+          aria-live="polite"
+          aria-label="Nachrichten"
+        >
+          <div id="welcome-state" class="welcome-state">
+            <div class="welcome-icon">✦</div>
+            <h2>Willkommen bei ChatSpace!</h2>
+            <p>
+              Hier beginnt deine Community.
+              Wähle ein Forum oder starte einen privaten Chat.
+            </p>
+          </div>
+
+          <div id="messages-list" class="messages-list"></div>
+        </section>
+
+        <!-- NACHRICHTENEINGABE -->
+        <footer id="message-composer" class="message-composer hidden">
+          <form id="message-form">
+            <input
+              id="message-input"
+              type="text"
+              placeholder="Schreibe eine Nachricht ..."
+              maxlength="2000"
+              autocomplete="off"
+              required
+            >
+
+            <button
+              class="send-button"
+              type="submit"
+              aria-label="Nachricht senden"
+              title="Nachricht senden"
+            >
+              ➤
+            </button>
+          </form>
+
+          <div class="composer-hint">
+            Bitte bleib freundlich und respektvoll.
+          </div>
+        </footer>
+
+      </main>
+    </section>
+
+    <!-- DIALOG: NEUEN CHAT STARTEN -->
+    <div id="new-chat-modal" class="modal hidden">
+      <div class="modal-backdrop" data-close-modal></div>
+
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <h2>Neuen Chat starten</h2>
+            <p>Finde einen anderen ChatSpace-Nutzer.</p>
+          </div>
+
+          <button
+            class="icon-button"
+            type="button"
+            data-close-modal
+            aria-label="Schließen"
+          >×</button>
+        </div>
+
+        <form id="new-chat-form">
+          <label for="chat-username">Benutzername</label>
+          <input
+            id="chat-username"
+            type="text"
+            placeholder="Benutzername eingeben"
+            required
+          >
+
+          <p id="new-chat-message" class="status-message" aria-live="polite"></p>
+
+          <button class="primary-button full-width" type="submit">
+            Chat öffnen
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ALLGEMEINE BENACHRICHTIGUNGEN -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  </div>
+</body>
+</html>
