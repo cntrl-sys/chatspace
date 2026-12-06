@@ -884,67 +884,17 @@ elements.newChatForm.addEventListener("submit", async (event) => {
   }
 });
 
-async function findOrCreateConversation(otherUserId) {
-  const { data: myMemberships, error: membershipError } =
-    await supabaseClient
-      .from("conversation_members")
-      .select("conversation_id")
-      .eq("user_id", state.user.id);
-
-  if (membershipError) throw membershipError;
-
-  const myConversationIds = (myMemberships || []).map(
-    (item) => item.conversation_id
+async function findOrCreateConversation(username) {
+  const { data, error } = await supabaseClient.rpc(
+    "create_direct_conversation",
+    {
+      p_username: username
+    }
   );
 
-  if (myConversationIds.length > 0) {
-    const { data: otherMemberships, error: otherError } =
-      await supabaseClient
-        .from("conversation_members")
-        .select("conversation_id")
-        .eq("user_id", otherUserId)
-        .in("conversation_id", myConversationIds);
+  if (error) throw error;
 
-    if (otherError) throw otherError;
-
-    if (otherMemberships && otherMemberships.length > 0) {
-      return otherMemberships[0].conversation_id;
-    }
-  }
-
-  // Neue Unterhaltung anlegen.
-  const { data: conversation, error: createError } =
-    await supabaseClient
-      .from("conversations")
-      .insert({
-        created_by: state.user.id
-      })
-      .select("id")
-      .single();
-
-  if (createError) throw createError;
-
-  // Beide Mitglieder hinzufügen.
-  const { error: addMembersError } = await supabaseClient
-    .from("conversation_members")
-    .insert([
-      {
-        conversation_id: conversation.id,
-        user_id: state.user.id
-      },
-      {
-        conversation_id: conversation.id,
-        user_id: otherUserId
-      }
-    ]);
-
-  if (addMembersError) {
-    // Nicht versuchen, Sicherheitsregeln zu umgehen.
-    // Die Datenbank muss die Mitgliedschaft erlauben.
-    throw addMembersError;
-  }
-
-  return conversation.id;
+  return data;
 }
 
 /* =========================================
